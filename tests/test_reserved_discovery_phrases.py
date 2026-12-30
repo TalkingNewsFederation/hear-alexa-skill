@@ -91,15 +91,6 @@ def test_named_or_scoped_creator_requests_are_not_generic(phrase):
         "play something from the talking talking newspaper",
         "play from an audio newspaper",
         "play from talking news",
-    ],
-)
-def test_generic_talking_newspaper_phrases_need_a_name(phrase):
-    assert SearchFilterUtils.is_generic_organization_request(phrase)
-
-
-@pytest.mark.parametrize(
-    "phrase",
-    [
         "talking newspapers",
         "play a talking newspaper",
         "play from a talking newspaper",
@@ -113,7 +104,7 @@ def test_generic_talking_newspaper_phrases_need_a_name(phrase):
         "could you recommend an audio paper",
     ],
 )
-def test_generic_talking_newspaper_combinations_stay_local(phrase):
+def test_generic_talking_newspaper_phrases_need_a_name(phrase):
     assert SearchFilterUtils.is_generic_organization_request(phrase)
 
 
@@ -124,17 +115,12 @@ def test_generic_talking_newspaper_combinations_stay_local(phrase):
         "York Talking News",
         "The Talking Newspaper Podcast",
         "news from Wakefield Talking Newspaper",
+        "Pendle Voice",
+        "York Talking Newspaper",
+        "play from Andover Talking Newspaper",
     ],
 )
 def test_named_talking_newspaper_requests_are_not_generic(phrase):
-    assert not SearchFilterUtils.is_generic_organization_request(phrase)
-
-
-@pytest.mark.parametrize(
-    "phrase",
-    ["Pendle Voice", "York Talking Newspaper", "play from Andover Talking Newspaper"],
-)
-def test_named_talking_newspapers_are_not_generic(phrase):
     assert not SearchFilterUtils.is_generic_organization_request(phrase)
 
 

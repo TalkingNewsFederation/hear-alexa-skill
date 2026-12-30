@@ -10,6 +10,7 @@ from src.clients.resolver import ResolverClient
 from src.container import ApplicationContainer
 from src.database.persistence import MemoryPersistenceAdapter
 from src.models.resolver import ResolverResult
+from tests.helpers import speech_of
 from tests.test_audio_player_runtime import USER_ID, _event
 
 PUBLICATION_ID = "c223ffec-341c-40df-a729-79531d45947b"
@@ -198,11 +199,7 @@ class ChoiceSession:
         return (await skill.invoke(_event(request), None))["response"]
 
     async def ask(self) -> str:
-        return _speech(await self.say("SearchContentIntent", searchQuery="tree planting"))
-
-
-def _speech(response: dict) -> str:
-    return (response.get("outputSpeech") or {}).get("ssml", "")
+        return speech_of(await self.say("SearchContentIntent", searchQuery="tree planting"))
 
 
 def _played(response: dict) -> list[str]:
@@ -229,7 +226,7 @@ async def test_no_moves_to_the_normal_topic_confirmation(monkeypatch):
     session = ChoiceSession(monkeypatch, "category", "tag", "publication")
     await session.ask()
 
-    question = _speech(await session.say("AMAZON.NoIntent"))
+    question = speech_of(await session.say("AMAZON.NoIntent"))
     response = await session.say("AMAZON.YesIntent")
 
     assert "Did you want me to play content on environment and tree planting?" in question
@@ -246,7 +243,7 @@ async def test_no_then_no_declines_normally(monkeypatch):
     response = await session.say("AMAZON.NoIntent")
 
     assert _played(response) == []
-    assert "What would you like" in _speech(response) or "Please say the name" in _speech(response)
+    assert "What would you like" in speech_of(response) or "Please say the name" in speech_of(response)
 
 
 @pytest.mark.asyncio
@@ -254,7 +251,7 @@ async def test_unclear_answer_is_asked_once_more_then_the_publication_plays(monk
     session = ChoiceSession(monkeypatch, "tag", "publication")
     await session.ask()
 
-    retry = _speech(await session.say("AMAZON.FallbackIntent"))
+    retry = speech_of(await session.say("AMAZON.FallbackIntent"))
     response = await session.say("AMAZON.FallbackIntent")
 
     assert Speech.PUBLICATION_CHOICE_RETRY("Tree Planting") in retry

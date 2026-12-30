@@ -505,17 +505,6 @@ async def test_feedback_value_and_publication_subject_are_not_duplicated_locally
             {},
             "Sheffield Talking Newspaper",
         ),
-    ],
-)
-def test_publication_feedback_names_the_organisation(subject, store, expected):
-    from src.alexa.feedback import AlexaFeedback
-
-    assert AlexaFeedback.feedback_subject(subject, store) == expected
-
-
-@pytest.mark.parametrize(
-    ("subject", "store", "expected"),
-    [
         (
             {"subjectType": "publication", "publicationId": "p", "publicationTitle": "Tree Planting", "organizationName": "Green Voices", "creatorName": "Jane Smith"},
             {},
@@ -533,7 +522,7 @@ def test_publication_feedback_names_the_organisation(subject, store, expected):
         ),
     ],
 )
-def test_publication_feedback_names_whoever_published_it(subject, store, expected):
+def test_publication_feedback_names_the_publisher(subject, store, expected):
     from src.alexa.feedback import AlexaFeedback
 
     assert AlexaFeedback.feedback_subject(subject, store) == expected

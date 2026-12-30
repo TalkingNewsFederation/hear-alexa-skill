@@ -9,16 +9,7 @@ from src.alexa.speech import Speech
 from src.constants.state import StateSchema
 from src.models.user import User
 from src.services.events import OutboundEventService
-
-
-def _bind_session(handler_input, session: dict) -> None:
-    handler_input.attributes_manager.get_session_attributes = lambda: session
-
-    def set_session(value: dict) -> None:
-        session.clear()
-        session.update(value)
-
-    handler_input.attributes_manager.set_session_attributes = set_session
+from tests.helpers import bind_session
 
 
 def _reset_store(handler_input) -> None:
@@ -48,7 +39,7 @@ async def test_repeated_follow_stages_one_existing_follow_event_per_session(
 ):
     session: dict = {}
     captured: list[dict] = []
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     _reset_store(mock_handler_input)
     feedback = MagicMock()
     feedback.clear = AsyncMock()
@@ -79,7 +70,7 @@ async def test_unfollow_stages_event_even_when_authoritative_state_is_unknown_lo
 ):
     session: dict = {}
     captured: list[dict] = []
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     _reset_store(mock_handler_input)
 
     await UnfollowCreator(User(), _events(captured)).execute(
@@ -98,7 +89,7 @@ async def test_repeated_unfollow_is_suppressed_only_by_session_command_knowledge
 ):
     session: dict = {}
     captured: list[dict] = []
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     _reset_store(mock_handler_input)
     FollowingSessionState.record(
         mock_handler_input,
@@ -127,7 +118,7 @@ async def test_failed_follow_event_staging_does_not_record_local_success(
 ):
     session: dict = {}
     captured: list[dict] = []
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     _reset_store(mock_handler_input)
     feedback = MagicMock()
     feedback.clear = AsyncMock()
@@ -148,7 +139,7 @@ async def test_enjoyed_feedback_does_not_reoffer_follow_after_session_follow(
     from src.alexa.feedback_response import EnjoyedFeedback
 
     session: dict = {}
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     mock_handler_input.attributes_manager.request_attributes["_store"] = {
         **StateSchema.DEFAULT_STORE,
         "awaitingFeedback": True,

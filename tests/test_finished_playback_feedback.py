@@ -11,6 +11,7 @@ from src.clients.hear import HearApiClient
 from src.container import ApplicationContainer
 from src.database.persistence import MemoryPersistenceAdapter
 from src.models.user import User
+from tests.helpers import speech_of
 from tests.test_audio_player_runtime import USER_ID, _event
 
 FIRST = "45f0b8df-0000-0000-0000-000000000001"
@@ -97,10 +98,6 @@ class Session:
         return User.merge_persisted(dict(self.persistence._store[key]))
 
 
-def _speech(response: dict) -> str:
-    return (response.get("outputSpeech") or {}).get("ssml", "")
-
-
 @pytest.mark.asyncio
 async def test_finish_is_recorded_durably_even_without_a_catalogue_duration(monkeypatch):
     session = Session(monkeypatch)
@@ -131,10 +128,10 @@ async def test_play_button_after_the_queue_finished_does_not_replay_the_end(monk
 async def test_unrecognised_feedback_answers_cannot_loop(monkeypatch):
     session = Session(monkeypatch)
     await session.finish_last_item()
-    assert "did you enjoy" in _speech(await session.send({"type": "LaunchRequest"}, new=True))
+    assert "did you enjoy" in speech_of(await session.send({"type": "LaunchRequest"}, new=True))
 
-    retry = _speech(await session.say("AMAZON.FallbackIntent"))
-    given_up = _speech(await session.say("AMAZON.FallbackIntent"))
+    retry = speech_of(await session.say("AMAZON.FallbackIntent"))
+    given_up = speech_of(await session.say("AMAZON.FallbackIntent"))
 
     assert "Just say yes or no" in retry
     assert Speech.FEEDBACK_GIVEN_UP in given_up
@@ -150,7 +147,7 @@ async def test_yes_after_an_unrecognised_answer_records_enjoyed(monkeypatch):
     await session.send({"type": "LaunchRequest"}, new=True)
     await session.say("AMAZON.FallbackIntent")
 
-    assert "Glad you enjoyed it" in _speech(await session.say("AMAZON.YesIntent"))
+    assert "Glad you enjoyed it" in speech_of(await session.say("AMAZON.YesIntent"))
 
 
 @pytest.mark.asyncio
@@ -159,10 +156,10 @@ async def test_rated_recording_is_not_rated_again_when_finished_is_redelivered(m
     await session.finish_last_item()
     await session.send({"type": "LaunchRequest"}, new=True)
     await session.say("AMAZON.NoIntent")
-    reported = _speech(await session.say("ReportContentIntent"))
+    reported = speech_of(await session.say("ReportContentIntent"))
 
     await session.finish_last_item()
-    relaunch = _speech(await session.send({"type": "LaunchRequest"}, new=True))
+    relaunch = speech_of(await session.send({"type": "LaunchRequest"}, new=True))
 
     assert "continue listening" not in reported
     assert "keep listening" not in reported
@@ -280,8 +277,8 @@ async def test_unmatched_feedback_response_retries_once_then_moves_on(monkeypatc
     await session.finish_last_item()
     await session.send({"type": "LaunchRequest"}, new=True)
 
-    retry = _speech(await session.say("FeedbackResponseIntent", feedback="mmm hmm"))
-    given_up = _speech(await session.say("FeedbackResponseIntent", feedback="blah"))
+    retry = speech_of(await session.say("FeedbackResponseIntent", feedback="mmm hmm"))
+    given_up = speech_of(await session.say("FeedbackResponseIntent", feedback="blah"))
 
     assert "Just say yes or no" in retry
     assert Speech.FEEDBACK_GIVEN_UP in given_up
@@ -293,6 +290,6 @@ async def test_feedback_prompt_offers_i_enjoyed(monkeypatch):
     session = Session(monkeypatch)
     await session.finish_last_item()
 
-    prompt = _speech(await session.send({"type": "LaunchRequest"}, new=True))
+    prompt = speech_of(await session.send({"type": "LaunchRequest"}, new=True))
 
     assert 'I enjoyed, <break time="250ms"/>it was okay' in prompt

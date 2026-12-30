@@ -157,21 +157,3 @@ def mock_intent_request(mock_handler_input):
         "intent": {"name": "PlayContentIntent", "slots": {}},
     }
     return mock_handler_input
-
-
-@pytest.fixture
-def mock_api_response():
-
-    def _response(data=None, results=None, total_hits=0, status=200):
-        return {
-            "status": status,
-            "data": data
-            or {
-                "results": results or [],
-                "total_hits": total_hits or len(results or []),
-                "total_pages": 1,
-                "page": 0,
-            },
-        }
-
-    return _response

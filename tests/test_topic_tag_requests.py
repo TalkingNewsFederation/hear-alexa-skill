@@ -11,6 +11,7 @@ from src.container import ApplicationContainer
 from src.database.persistence import MemoryPersistenceAdapter
 from src.models.resolver import ResolverResult
 from src.utils.search_payload import SearchPayload
+from tests.helpers import speech_of
 from tests.test_audio_player_runtime import USER_ID, _event
 
 TAG_ID = "2f6c0d8e-9a1b-4c3d-8e7f-0a1b2c3d4e5f"
@@ -110,10 +111,6 @@ class TopicSession:
         return (await skill.invoke(_event(request), None))["response"]
 
 
-def _speech(response: dict) -> str:
-    return (response.get("outputSpeech") or {}).get("ssml", "")
-
-
 @pytest.mark.asyncio
 async def test_a_topic_tag_request_is_handled_instead_of_falling_back(monkeypatch):
     session = TopicSession(monkeypatch)
@@ -122,8 +119,8 @@ async def test_a_topic_tag_request_is_handled_instead_of_falling_back(monkeypatc
         "OpenDiscoveryIntent", "IN_PROGRESS", searchQuery="play content on cancer support"
     )
 
-    assert "didn't catch that" not in _speech(response)
-    assert "content on Cancer Support" in _speech(response)
+    assert "didn't catch that" not in speech_of(response)
+    assert "content on Cancer Support" in speech_of(response)
 
 
 @pytest.mark.asyncio
@@ -136,10 +133,10 @@ async def test_find_me_something_on_a_topic_searches_that_topic(monkeypatch):
     playing = await session.say("AMAZON.YesIntent")
 
     assert session.resolved == ["play cancer support"]
-    assert "content on Cancer Support" in _speech(question)
+    assert "content on Cancer Support" in speech_of(question)
     assert session.searches[-1]["filter"] == {"tags": [TAG_ID]}
-    assert "Playing content on Cancer Support." in _speech(playing)
-    assert TAG_ID.split("-")[0] not in _speech(playing)
+    assert "Playing content on Cancer Support." in speech_of(playing)
+    assert TAG_ID.split("-")[0] not in speech_of(playing)
 
 
 @pytest.mark.parametrize(

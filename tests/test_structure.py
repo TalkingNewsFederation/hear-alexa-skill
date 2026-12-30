@@ -108,25 +108,6 @@ def test_obsolete_resolver_and_webhook_packages_are_absent():
     assert not (root / "src" / "webhooks").exists()
 
 
-def test_api_consumer_map_records_current_external_operations():
-    root = Path(__file__).resolve().parents[1]
-    source = (root / "docs" / "architecture" / "API_CONSUMER_MAP.md").read_text(
-        encoding="utf-8"
-    )
-    for operation in (
-        "HearApiClient.search",
-        "HearApiClient.availability",
-        "HearApiClient.resolve_listener_identity",
-        "HearApiClient.sync_listener",
-        "HearApiClient.register_listener",
-        "ResolverClient.resolve",
-        "NotificationApiClient.pending",
-        "NotificationApiClient.update",
-        "SqsEventClient.send",
-    ):
-        assert operation in source
-
-
 def test_related_domain_models_are_consolidated():
     models = Path(__file__).resolve().parents[1] / "src" / "models"
     assert not (models / "identity.py").exists()

@@ -18,16 +18,7 @@ from src.models.user import User
 from src.services.alexa_profile import ListenerProfileService
 from src.services.listener_identity import ListenerIdentityService
 from src.services.listener_repository import Listener
-
-
-def _bind_session(handler_input, session: dict) -> None:
-    handler_input.attributes_manager.get_session_attributes = lambda: session
-
-    def set_session(value: dict) -> None:
-        session.clear()
-        session.update(value)
-
-    handler_input.attributes_manager.set_session_attributes = set_session
+from tests.helpers import bind_session
 
 
 @pytest.mark.asyncio
@@ -172,7 +163,7 @@ async def test_listener_identity_service_resolves_and_caches_canonical_listener(
     mock_handler_input,
 ):
     session: dict = {}
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     mock_handler_input.request_envelope = AttrDict(mock_handler_input.request_envelope)
     mock_handler_input.request_envelope.context.System.user.permissions.scopes = {
         permission_scopes.PROFILE_EMAIL_READ: {"status": "GRANTED"}
@@ -230,7 +221,7 @@ async def test_cached_identity_refreshes_only_follow_projection_for_new_session(
     mock_handler_input,
 ):
     session: dict = {}
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     hear_api = SimpleNamespace(
         resolve_listener_identity=AsyncMock(
             side_effect=[

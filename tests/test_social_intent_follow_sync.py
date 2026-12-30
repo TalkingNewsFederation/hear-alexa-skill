@@ -12,16 +12,7 @@ from src.models.listener import IdentityContext, PrincipalType
 from src.models.user import User
 from src.services.listener_repository import Listener
 from src.services.listener_sync import ListenerSyncService
-
-
-def _bind_session(handler_input, session: dict) -> None:
-    handler_input.attributes_manager.get_session_attributes = lambda: session
-
-    def set_session(value: dict) -> None:
-        session.clear()
-        session.update(value)
-
-    handler_input.attributes_manager.set_session_attributes = set_session
+from tests.helpers import bind_session
 
 
 @pytest.mark.asyncio
@@ -87,7 +78,7 @@ async def test_listener_launch_sync_hydrates_authoritative_follow_snapshot(
     mock_handler_input,
 ):
     session: dict = {}
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     mock_handler_input.attributes_manager.request_attributes["_store"] = {
         **StateSchema.DEFAULT_STORE,
     }
@@ -147,7 +138,7 @@ async def test_followed_playback_uses_synced_creator_and_organization_snapshot(
     mock_handler_input,
 ):
     session: dict = {}
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     mock_handler_input.attributes_manager.request_attributes["_store"] = {
         **StateSchema.DEFAULT_STORE,
         "listenerId": "listener-1",
@@ -192,7 +183,7 @@ async def test_followed_playback_uses_synced_creator_and_organization_snapshot(
 
 def test_session_follow_override_updates_synced_snapshot(mock_handler_input):
     session: dict = {}
-    _bind_session(mock_handler_input, session)
+    bind_session(mock_handler_input, session)
     FollowingSessionState.replace_snapshot(
         mock_handler_input,
         [{"id": "org-1", "name": "York Talking News", "type": "organization"}],
